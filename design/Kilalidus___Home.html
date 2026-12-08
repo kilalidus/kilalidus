@@ -1,0 +1,490 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kilalidus — Software &amp; Full-Stack Web Development</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="83d87ddef2bb504a===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-navy': '#0A1A44',
+        'brand-blue': '#0052CC',
+        'brand-amber': '#FC820C',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'light-primary': '#003D9B',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0052CC',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#964900',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FC820C',
+        'light-on-secondary-container': '#311300',
+        'light-tertiary': '#7B2600',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#A33500',
+        'light-on-tertiary-container': '#FFC6B2',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#081943',
+        'light-surface': '#FAF8FF',
+        'light-surface-dim': '#D0D9FF',
+        'light-surface-bright': '#FAF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F3FF',
+        'light-surface-container': '#EBEDFF',
+        'light-surface-container-high': '#E3E7FF',
+        'light-surface-container-highest': '#DBE1FF',
+        'light-on-surface': '#081943',
+        'light-surface-variant': '#DFE2F3',
+        'light-on-surface-variant': '#434654',
+        'light-outline': '#737685',
+        'light-outline-variant': '#C3C6D6',
+        'light-inverse-surface': '#202E59',
+        'light-inverse-on-surface': '#EFF0FF',
+        'light-inverse-primary': '#B2C5FF',
+        'dark-primary': '#B2C5FF',
+        'dark-on-primary': '#002B73',
+        'dark-primary-container': '#0052CC',
+        'dark-on-primary-container': '#C4D2FF',
+        'dark-secondary': '#FFB786',
+        'dark-on-secondary': '#502400',
+        'dark-secondary-container': '#F27A00',
+        'dark-on-secondary-container': '#333333',
+        'dark-tertiary': '#FFB59B',
+        'dark-on-tertiary': '#5B1A00',
+        'dark-tertiary-container': '#A33500',
+        'dark-on-tertiary-container': '#FFC6B2',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#000F3A',
+        'dark-on-background': '#DBE1FF',
+        'dark-surface': '#000F3A',
+        'dark-surface-dim': '#000F3A',
+        'dark-surface-bright': '#293762',
+        'dark-surface-container-lowest': '#000B2F',
+        'dark-surface-container-low': '#081943',
+        'dark-surface-container': '#0D1D47',
+        'dark-surface-container-high': '#192852',
+        'dark-surface-container-highest': '#25335D',
+        'dark-on-surface': '#DBE1FF',
+        'dark-surface-variant': '#434654',
+        'dark-on-surface-variant': '#C3C6D6',
+        'dark-outline': '#8D90A0',
+        'dark-outline-variant': '#434654',
+        'dark-inverse-surface': '#DBE1FF',
+        'dark-inverse-on-surface': '#202E59',
+        'dark-inverse-primary': '#0C56D0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-md': '48px',
+        'section-lg': '72px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Radio Canada Big"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '60px', letterSpacing: '-1px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-md': ['40px', { lineHeight: '48px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;500;600;700&amp;family=Red+Hat+Display:wght@600;700;800&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Shared Header -->
+    <header class="sticky top-0 z-40 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-4 md:px-8 h-20 flex items-center justify-between gap-6">
+        <a href="../home/Home.html" class="flex items-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCjAxOdqfc9XuxZaosP5L-VqNyk6VBwD9d9K5AAgZq4JzEspdXo5aHqzhAxFw9uBC-rRaXtMdVicOLrilxVs2QPd0c7hIy0QRplV2ps_ZhwivzP_JgcfWWoH_xPnTvXYXBHvG-ePuuxpxVqXszRImCMCIJM8gaPxEi1ta-HvWPvCUGW3ahnB2vgYnssEHy-ftlEXAUeUohG11ohd43qBKA3iYY2nop4_6zoC9nsL-8jKzf_-Exd39F2yAxkc4pnRA4" alt="Kilalidus — Web Developer &amp; Fullstack Developer" class="h-11 md:h-12 w-auto object-contain" data-stitch-original-src="fd87b1426f63a1cd===../../images/kilalidus_header_logo.png">
+        </a>
+
+        <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-8">
+          <a href="../home/Home.html" aria-current="page" class="font-label text-label-lg text-light-primary border-b-2 border-light-primary py-1">
+            <span data-design-text-token="label-lg">Home</span>
+          </a>
+          <a href="../services/Services.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change ease-state-change py-1">
+            <span data-design-text-token="label-lg">Services</span>
+          </a>
+          <a href="../work/Work.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change ease-state-change py-1">
+            <span data-design-text-token="label-lg">Work</span>
+          </a>
+          <a href="../about/About.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change ease-state-change py-1">
+            <span data-design-text-token="label-lg">About</span>
+          </a>
+          <a href="../contact/Contact.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change ease-state-change py-1">
+            <span data-design-text-token="label-lg">Contact</span>
+          </a>
+        </nav>
+
+        <div class="flex items-center gap-3">
+          <a href="../contact/Contact.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-2 px-4 md:px-5 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <span data-design-text-token="label-lg">Book a Discovery Call</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+
+      <!-- Hero Section -->
+      <section class="py-12 md:py-section-lg bg-light-surface">
+        <div class="max-w-7xl mx-auto px-4 md:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div class="lg:col-span-6 flex flex-col items-start gap-6">
+            <span data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-light-surface-container text-light-on-surface font-label text-label-md">
+              <span class="material-symbols-outlined text-body-md text-light-primary" aria-hidden="true">verified</span>
+              <span data-design-text-token="label-md">Accepting Q1 Software &amp; Web Projects</span>
+            </span>
+
+            <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance">
+              Full-stack software &amp; web systems engineered to scale.
+            </h1>
+
+            <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant text-pretty max-w-prose">
+              Kilalidus partners with founders and product teams to architect, build, and launch fast, reliable web applications, SaaS platforms, and cloud APIs—without agency overhead.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-4 pt-2">
+              <a href="../contact/Contact.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_today</span>
+                <span data-design-text-token="label-lg">Book a Discovery Call</span>
+              </a>
+
+              <a href="../work/Work.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+                <span data-design-text-token="label-lg">Explore Case Studies</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6">
+            <div class="rounded-lg overflow-hidden border border-light-outline-variant bg-light-surface-container-lowest p-2">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBy2GiAAvQ_cIs7T0KEuvgMjr8ZGAih9wzRWn-rQuWCwAvUX7zzxEILCBvDflvJTbt3SlGLDUneiku15JKnH02XeQvcsS_2TKph36oyi-cDckKTm359OX9XAEn6_0tA_yzP370GhEZt7K9eHfTBUaITmLjGn7jd1Xm8I29e6zqCgXar_P6QGYaznVXcXbNCFA31-zeaGivVk6ItcEvTOuOBxFFwNy-0UA2yXyLfqNagqe8R-8U4vzwK76LdDeD8NFEh1XVtdQ" alt="Kilalidus full-stack software engineering workstation" class="w-full aspect-video object-cover rounded-md" data-stitch-original-src="33a8eb9a84da3754===../../images/hero_engineering_workspace.jpg">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Engineering Proof Strip -->
+      <section class="py-10 bg-light-surface-container-low border-y border-light-outline-variant">
+        <div class="max-w-7xl mx-auto px-4 md:px-8 grid grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="display-md" class="font-display text-display-md-mobile md:text-display-md text-light-primary tabular-nums">48+</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Production apps &amp; platforms shipped</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="display-md" class="font-display text-display-md-mobile md:text-display-md text-light-on-surface tabular-nums">99.98%</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Average client production uptime</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="display-md" class="font-display text-display-md-mobile md:text-display-md text-light-on-surface tabular-nums">42ms</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Median API p95 response latency</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="display-md" class="font-display text-display-md-mobile md:text-display-md text-light-secondary tabular-nums">2 wks</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Sprint cadence with live staging builds</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Core Capabilities -->
+      <section class="py-12 md:py-section-lg">
+        <div class="max-w-7xl mx-auto px-4 md:px-8 flex flex-col gap-10">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div class="flex flex-col gap-2 max-w-2xl">
+              <h2 data-design-text-token="display-md" class="font-display text-display-md-mobile md:text-display-md text-light-on-surface text-balance">
+                End-to-end engineering capabilities
+              </h2>
+              <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant text-pretty">
+                From greenfield SaaS architecture to high-converting company websites, every layer is built for maintainability and speed.
+              </p>
+            </div>
+            <a href="../services/Services.html" class="inline-flex items-center gap-1.5 font-label text-label-lg text-light-primary hover:underline shrink-0">
+              <span data-design-text-token="label-lg">View All Services</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+            <!-- Capability 1 -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full flex flex-col gap-4 p-6 rounded-md bg-light-surface-container-lowest border border-light-outline-variant">
+              <header class="flex items-start justify-between gap-4">
+                <div class="flex flex-col gap-1">
+                  <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Full-Stack Web Applications</h3>
+                  <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">Next.js • TypeScript • PostgreSQL</p>
+                </div>
+                <span class="material-symbols-outlined text-headline-md text-light-primary" aria-hidden="true">layers</span>
+              </header>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                Custom web portals, internal operations dashboards, and customer-facing products engineered with strict type safety and clean relational schemas.
+              </p>
+            </article>
+
+            <!-- Capability 2 -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full flex flex-col gap-4 p-6 rounded-md bg-light-surface-container-lowest border border-light-outline-variant">
+              <header class="flex items-start justify-between gap-4">
+                <div class="flex flex-col gap-1">
+                  <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">SaaS Platforms &amp; Billing</h3>
+                  <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">Multi-Tenant • Stripe • RBAC Auth</p>
+                </div>
+                <span class="material-symbols-outlined text-headline-md text-light-primary" aria-hidden="true">dns</span>
+              </header>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                Subscription architectures with tenant isolation, metered usage billing, SSO authentication, and role-based permissions ready for enterprise onboarding.
+              </p>
+            </article>
+
+            <!-- Capability 3 -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full flex flex-col gap-4 p-6 rounded-md bg-light-surface-container-lowest border border-light-outline-variant">
+              <header class="flex items-start justify-between gap-4">
+                <div class="flex flex-col gap-1">
+                  <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">High-Speed Business Websites</h3>
+                  <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">SSR • Headless CMS • 99+ Web Vitals</p>
+                </div>
+                <span class="material-symbols-outlined text-headline-md text-light-primary" aria-hidden="true">speed</span>
+              </header>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                Conversion-focused company sites and headless storefronts tuned for sub-second First Contentful Paint, structured SEO, and effortless content editing.
+              </p>
+            </article>
+
+            <!-- Capability 4 -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full flex flex-col gap-4 p-6 rounded-md bg-light-surface-container-lowest border border-light-outline-variant">
+              <header class="flex items-start justify-between gap-4">
+                <div class="flex flex-col gap-1">
+                  <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">APIs &amp; Cloud Infrastructure</h3>
+                  <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">Node / Go • Docker • AWS &amp; CI/CD</p>
+                </div>
+                <span class="material-symbols-outlined text-headline-md text-light-primary" aria-hidden="true">cloud_done</span>
+              </header>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                Resilient REST and GraphQL services, third-party webhook pipelines, automated testing, and zero-downtime containerized deployments.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Featured Work -->
+      <section class="py-12 md:py-section-lg bg-light-surface-container-low border-t border-light-outline-variant">
+        <div class="max-w-7xl mx-auto px-4 md:px-8 flex flex-col gap-10">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div class="flex flex-col gap-2 max-w-2xl">
+              <h2 data-design-text-token="display-md" class="font-display text-display-md-mobile md:text-display-md text-light-on-surface text-balance">
+                Selected engineering work
+              </h2>
+              <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant text-pretty">
+                Measurable outcomes from recent full-stack builds and architecture overhauls.
+              </p>
+            </div>
+            <a href="../work/Work.html" class="inline-flex items-center gap-1.5 font-label text-label-lg text-light-primary hover:underline shrink-0">
+              <span data-design-text-token="label-lg">Browse All Case Studies</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+            <!-- Case 1 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full flex flex-col justify-between gap-4 p-5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant">
+              <div class="flex flex-col gap-4">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrD2PW9oJ_J5Kaj9-HS-qUlgI-LI0ZqgQfpOUboNOTlwarChh8baQyZWjzrT8mw157w3bua7jCBvNqjHUfd7EIlNTdyTtAagC0EM8nonmJNnxXRKknryRzDqY0ayljCoMkmvzDyFX9lfAqs9pnIHZEcNSx_EvIxUX6LljXNaVhDnM5dTdB__esKyBAldMT_e958sCcib_t-w7p9bEtwWU_sE2BM62Ptrdg01ZXlKC_dfx6vWAZLp_pW-QCPUpJyiWw" alt="Veltrix Cloud Billing dashboard interface" class="w-full aspect-video object-cover rounded" data-stitch-original-src="283786d33f901fb0===../../images/case_veltrix_fintech.jpg">
+                <header class="flex flex-col gap-1">
+                  <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Veltrix Cloud Billing</h3>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">FinTech SaaS • 14 weeks</p>
+                </header>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                  Re-architected multi-tenant invoicing and real-time ledger reconciliation for 1,400+ B2B accounts.
+                </p>
+              </div>
+              <footer class="pt-4 border-t border-light-outline-variant flex items-center justify-between gap-4">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary tabular-nums">-62% API latency</span>
+                <a href="../work/Work.html" class="inline-flex items-center gap-1 font-label text-label-lg text-light-primary hover:underline">
+                  <span data-design-text-token="label-lg">Case Study</span>
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+                </a>
+              </footer>
+            </article>
+
+            <!-- Case 2 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full flex flex-col justify-between gap-4 p-5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant">
+              <div class="flex flex-col gap-4">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBHOG9I7peJb85u8AVEpYA09WvGUMHCfuccUexW6r50ghr_x0T4sVXP2ViHMy3GryyAOaN1bBC-VMKlgoWiESP8DZhdgvAFmAv_pDNm9KL5_Z98p4N9yQYcmofYlPfaJ4oDSgZBe_PW2V1tSV4PrPg4ZeyKhXDRZWbo_mxu6hSyiQTXanqYQQLp8KX_REOXb478FXsri8McglPPPAaIxOCaygT_X3xZM5xNdWiVDCJSKJ9Q3M6s-EtA9gGDyvOhpg" alt="Nordic Supply headless commerce storefront" class="w-full aspect-video object-cover rounded" data-stitch-original-src="c753f9e962b0627b===../../images/case_nordic_commerce.jpg">
+                <header class="flex flex-col gap-1">
+                  <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Nordic Supply Commerce</h3>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Headless E-Commerce • 10 weeks</p>
+                </header>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                  Custom Next.js storefront with edge-cached inventory sync and one-page checkout integration.
+                </p>
+              </div>
+              <footer class="pt-4 border-t border-light-outline-variant flex items-center justify-between gap-4">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary tabular-nums">+34% conversion</span>
+                <a href="../work/Work.html" class="inline-flex items-center gap-1 font-label text-label-lg text-light-primary hover:underline">
+                  <span data-design-text-token="label-lg">Case Study</span>
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+                </a>
+              </footer>
+            </article>
+
+            <!-- Case 3 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full flex flex-col justify-between gap-4 p-5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant">
+              <div class="flex flex-col gap-4">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAEexMZs-VhzmXQ1LEZ3sXvSSA2Jh2XZ2bXxBngrYFA_8qud5EZHL2nhPzHd5rBn6LqCdlxnjFHXMqvqOweSGXmaAltHArWhpZ9eHgC3G_1H4E_UKtI_UIom5KaAw3GZo2Qh8WvvsGc48K_Sq6laCMUL04KfjutGSbT6FrGYbFq10ydwNogRmApyiHIQ7TwI5AjYDM_GAMnUdIaYJsLRC1gyjpuB8P-n6KNSPD5mL5hcxir61OIYfCdgECrMDY" alt="Aether Telemetry cloud observability platform" class="w-full aspect-video object-cover rounded" data-stitch-original-src="61e748eecf05d03d===../../images/case_aether_devops.jpg">
+                <header class="flex flex-col gap-1">
+                  <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Aether Cloud Telemetry</h3>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Developer Tools • 12 weeks</p>
+                </header>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                  Built high-throughput log ingestion APIs and an interactive trace explorer handling 80M events/day.
+                </p>
+              </div>
+              <footer class="pt-4 border-t border-light-outline-variant flex items-center justify-between gap-4">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary tabular-nums">99.99% uptime</span>
+                <a href="../work/Work.html" class="inline-flex items-center gap-1 font-label text-label-lg text-light-primary hover:underline">
+                  <span data-design-text-token="label-lg">Case Study</span>
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+                </a>
+              </footer>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Conversion CTA Banner -->
+      <section class="py-12 md:py-section-md bg-light-surface">
+        <div class="max-w-7xl mx-auto px-4 md:px-8">
+          <div class="rounded-lg bg-brand-navy text-light-inverse-on-surface p-8 md:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+            <div class="flex flex-col gap-3 max-w-2xl">
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-inverse-on-surface text-balance">
+                Ready to ship your next web platform or software product?
+              </h2>
+              <p data-design-text-token="body-lg" class="font-body text-body-lg text-dark-on-surface-variant text-pretty">
+                Share your technical scope for a clear estimate, or book a 30-minute engineering discovery call directly.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-4 shrink-0">
+              <a href="../contact/Contact.html" data-component-id="button-accent" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-light-secondary-container text-light-on-secondary-container font-label text-label-lg transition-opacity duration-state-change ease-state-change hover:opacity-90">
+                <span data-design-text-token="label-lg">Request a Project Quote</span>
+              </a>
+              <a href="../contact/Contact.html" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded border border-dark-outline text-light-inverse-on-surface font-label text-label-lg hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-lg">Book a Discovery Call</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Shared Footer -->
+    <footer class="bg-brand-navy text-light-inverse-on-surface border-t border-dark-outline-variant">
+      <div class="max-w-7xl mx-auto px-4 md:px-8 py-12 grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+        <div class="md:col-span-5 flex flex-col gap-4">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrC0o0tLehlC3yBmeGB6WEGRy6n9RXyNhdajikJNYKRY5pXlzztTwNl1GBpRkdCHULgQGoHRE-ea9je4eONUSA80nXjAef_CD5HWi8if25s9hy1m-4O2pEN5WaKNnvktAMRVR8n4Y30hnft95_kEfSukg-VD7f5ZOfHLESDBDpGXlm29kvgna1CUebHBNBItqtz-XeFkNW1YUxtMf7bxET9uFxws4vZ8Up5cXJMaAmeTAxtwecgZWrZXMoxbzfgg" alt="Kilalidus — Build, Develop, Innovate" class="h-12 w-auto object-contain self-start rounded" data-stitch-original-src="94ace25dcadd8ece===../../images/kilalidus_dark_logo.png">
+          <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant max-w-sm">
+            Build • Develop • Innovate. Full-stack software engineering, custom web applications, and cloud architecture.
+          </p>
+        </div>
+
+        <div class="md:col-span-4 flex flex-col gap-3">
+          <h3 data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface">Navigation</h3>
+          <div class="grid grid-cols-2 gap-2">
+            <a href="../home/Home.html" class="font-body text-body-md text-dark-on-surface-variant hover:text-light-inverse-on-surface">
+              <span data-design-text-token="body-md">Home</span>
+            </a>
+            <a href="../services/Services.html" class="font-body text-body-md text-dark-on-surface-variant hover:text-light-inverse-on-surface">
+              <span data-design-text-token="body-md">Services</span>
+            </a>
+            <a href="../work/Work.html" class="font-body text-body-md text-dark-on-surface-variant hover:text-light-inverse-on-surface">
+              <span data-design-text-token="body-md">Work</span>
+            </a>
+            <a href="../about/About.html" class="font-body text-body-md text-dark-on-surface-variant hover:text-light-inverse-on-surface">
+              <span data-design-text-token="body-md">About</span>
+            </a>
+            <a href="../contact/Contact.html" class="font-body text-body-md text-dark-on-surface-variant hover:text-light-inverse-on-surface">
+              <span data-design-text-token="body-md">Contact</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="md:col-span-3 flex flex-col gap-3">
+          <h3 data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface">Direct Contact</h3>
+          <p data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-primary">hello@kilalidus.dev</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Response within 1 business day</p>
+        </div>
+      </div>
+      <div class="border-t border-dark-outline-variant">
+        <div class="max-w-7xl mx-auto px-4 md:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">© 2026 Kilalidus. All rights reserved.</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">Software &amp; Full-Stack Web Engineering</span>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+
+</body></html>
