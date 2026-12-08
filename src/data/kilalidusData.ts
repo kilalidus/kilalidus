@@ -570,3 +570,86 @@ export const NAV_ITEMS: { id: PageId; label: string; path: string }[] = [
   { id: 'about', label: 'About', path: '/about' },
   { id: 'contact', label: 'Contact', path: '/contact' },
 ];
+
+export interface EngineeringFaq {
+  question: string;
+  answer: string;
+}
+
+export const ENGINEERING_FAQS: EngineeringFaq[] = [
+  {
+    question: 'What types of software and web applications does Kilalidus build?',
+    answer:
+      'Kilalidus engineers custom full-stack web applications, multi-tenant SaaS platforms with Stripe or local payment integrations, high-speed headless e-commerce PWAs, and scalable cloud APIs using React, Next.js, TypeScript, Node.js, Go, and PostgreSQL.',
+  },
+  {
+    question: 'How long does a typical web application or SaaS build take?',
+    answer:
+      'Marketing sites and focused MVPs typically ship in 3 to 8 weeks. Full-stack web applications take 6 to 14 weeks, and multi-tenant SaaS or enterprise platforms take 8 to 16 weeks, delivered in transparent two-week sprints with live staging demos.',
+  },
+  {
+    question: 'Do clients own 100% of the source code and intellectual property?',
+    answer:
+      'Yes. Clients retain 100% repository, architecture, and intellectual property ownership from commit one, with clean documentation, automated tests, and zero vendor lock-in. Mutual NDAs are available on request.',
+  },
+  {
+    question: 'What are Kilalidus engagement models and typical project budgets?',
+    answer:
+      'Kilalidus offers fixed-scope milestone engagements ($5k–$15k for websites and MVPs, $15k–$35k for full-stack apps, $35k+ for SaaS and enterprise systems) as well as ongoing monthly engineering retainers for growing product teams.',
+  },
+  {
+    question: 'Where is Kilalidus based, and do you work with international clients?',
+    answer:
+      'Kilalidus operates with global remote delivery, partnering directly with founders and product teams across Ethiopia, Europe, North America, and worldwide with overlapping working hours and under-24-hour response times.',
+  },
+];
+
+export interface PageSeoMeta {
+  title: string;
+  description: string;
+  path: string;
+  keywords: string;
+}
+
+export const PAGE_SEO: Record<PageId, PageSeoMeta> = {
+  home: {
+    title: 'Kilalidus — Software & Full-Stack Web Development',
+    description:
+      'Partner with Kilalidus for custom full-stack web apps, SaaS platforms, e-commerce PWAs, and cloud APIs. Direct senior engineering and 2-week sprints.',
+    path: '/',
+    keywords:
+      'Kilalidus, full-stack web developer, custom software engineering, SaaS development, React TypeScript studio, KILAJO, Suku.com, cloud APIs',
+  },
+  services: {
+    title: 'Engineering Services — Kilalidus Full-Stack Studio',
+    description:
+      'Explore Kilalidus engineering services: Next.js & React web apps, multi-tenant SaaS billing, headless e-commerce PWAs, and Go/Node cloud DevOps.',
+    path: '/services',
+    keywords:
+      'full-stack engineering services, SaaS platform architecture, Next.js PostgreSQL development, headless e-commerce PWA, cloud DevOps studio',
+  },
+  work: {
+    title: 'Work & Case Studies — Kilalidus Shipped Systems',
+    description:
+      'Inspect live products and case studies built by Kilalidus, including KILAJO Forex Risk OS and Suku.com Marketplace, with sprint milestones and metrics.',
+    path: '/work',
+    keywords:
+      'software engineering portfolio, KILAJO forex journal, Suku.com marketplace, FinTech SaaS case studies, full-stack web development work',
+  },
+  about: {
+    title: 'About Kilalidus — Senior Full-Stack Engineering',
+    description:
+      'Meet Kilalidus: direct principal full-stack engineering with 6+ years of production delivery, 100% code ownership, and zero agency layers.',
+    path: '/about',
+    keywords:
+      'about Kilalidus, senior full-stack software studio, principal web engineer, direct engineering partnership, code ownership',
+  },
+  contact: {
+    title: 'Contact & Project Quote — Kilalidus Engineering',
+    description:
+      'Request a clear software project quote or book a 30-minute engineering discovery call with Kilalidus. Direct senior replies within 1 business day.',
+    path: '/contact',
+    keywords:
+      'hire full-stack developer, software project quote, book engineering discovery call, Kilalidus contact, SaaS development estimate',
+  },
+};

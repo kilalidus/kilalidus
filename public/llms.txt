@@ -1,0 +1,39 @@
+# Kilalidus — Software & Full-Stack Web Development Studio
+
+> Kilalidus is a senior full-stack software engineering studio that architects, designs, and ships custom web applications, multi-tenant SaaS platforms, headless e-commerce PWAs, and resilient cloud APIs. Clients work directly with principal engineers on a transparent two-week sprint cadence with 100% source code ownership from commit one.
+
+## Core Facts & Verified Proof Metrics
+- **Studio Name**: Kilalidus (Kilalidus Engineering Studio)
+- **Primary Contact**: hello@kilalidus.dev (Response SLA: within 1 business day)
+- **Service Regions**: Global remote delivery (Addis Ababa, Ethiopia · Europe · North America · Worldwide)
+- **Production Track Record**: 48+ production web apps & platforms shipped
+- **Reliability**: 99.98% average client production uptime
+- **Performance**: 42ms median API p95 response latency
+- **Delivery Cadence**: 2-week engineering sprints with live staging URLs
+- **Code Ownership**: 100% client repository and intellectual property ownership from day one
+
+## Core Engineering Services
+- [Full-Stack Web Applications](/services): Custom operational dashboards, customer portals, and interactive web applications built with Next.js, React, TypeScript, and PostgreSQL (typical timeline: 6–14 weeks).
+- [SaaS Platforms & Subscriptions](/services): Multi-tenant SaaS architectures with tenant isolation, Stripe metered/subscription billing, OAuth/SSO, RBAC permissions, and audit logs (typical timeline: 8–16 weeks).
+- [Custom Business & Commerce Sites](/services): High-speed SSR websites, headless e-commerce storefronts, and installable Progressive Web Apps (PWAs) tuned for 99+ Core Web Vitals and structured SEO (typical timeline: 3–8 weeks).
+- [APIs, Integrations & Cloud DevOps](/services): High-throughput Node.js, Python, and Go REST/GraphQL/WebSocket APIs, Docker containerization, AWS/GCP infrastructure-as-code, and CI/CD pipelines (typical timeline: 4–10 weeks).
+
+## Featured Live Shipped Products & Case Studies
+- [KILAJO — Institutional Forex Journal & Risk OS](https://kilajjo.vercel.app/): Responsive institutional FinTech web OS for funded currency desks. Unifies Smart Money / ICT execution logging, FTMO & live broker drawdown guardrails, position lot calculator, and P&L calendar analytics across desktop and mobile. Stack: React, TypeScript, Tailwind CSS, Vite, Vercel.
+- [Suku.com (ሱቁ) — Multi-Vendor Marketplace](https://suku-com.vercel.app/): Installable Ethiopian multi-vendor e-commerce and classifieds PWA with bilingual English & Amharic (አማርኛ) localization, verified sellers, real-time WebSocket buyer-seller chat negotiation, protected Telebirr & CBE payment workflows, and instant PDF receipts. Stack: React, TypeScript, WebSockets, PWA, Telebirr / CBE.
+- [Veltrix Cloud Billing](/work): Event-driven multi-tenant FinTech billing engine handling 1,400+ B2B accounts and $4.2M ARR with -62% p95 API latency. Stack: Next.js, TypeScript, PostgreSQL, Stripe API.
+- [Nordic Supply Commerce](/work): Headless SSR e-commerce storefront across 6 EU currencies achieving 0.6s LCP, 99 Lighthouse score, and +34% checkout conversion. Stack: React, GraphQL, Redis, Edge CDN.
+- [Aether Cloud Telemetry](/work): High-throughput Go telemetry ingestion services processing 80M+ daily events at 99.99% uptime and 38% lower cloud infrastructure cost. Stack: Go, Docker, AWS ECS, ClickHouse.
+
+## Engagement & Pricing Tiers
+- **Website / MVP**: $5k – $15k (3–8 weeks)
+- **Full-Stack Web Application**: $15k – $35k (6–14 weeks)
+- **SaaS / Enterprise Platform**: $35k+ (8–16 weeks)
+- **Ongoing Engineering Retainer**: Monthly principal engineering & architecture partnership
+
+## Key Pages
+- [Home](/): Overview, proof metrics, live device showcases, and core capabilities
+- [Services](/services): Detailed engineering pillars, 4-step delivery workflow, and FAQ
+- [Work & Case Studies](/work): Interactive vertical delivery timeline with sprint milestones and architecture decisions
+- [About](/about): Studio philosophy, engineering principles, and direct senior partnership model
+- [Contact & Project Quote](/contact): Request a project estimate or book a 30-minute engineering discovery call

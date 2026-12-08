@@ -5,20 +5,13 @@ import { Header } from './components/Header';
 import { NextGenBackground } from './components/NextGenBackground';
 import { QuickContactFab } from './components/QuickContactFab';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
+import { SeoHead } from './components/SeoHead';
 import { NAV_ITEMS, NavigationContext, PageId } from './data/kilalidusData';
 import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
 import { HomePage } from './pages/HomePage';
 import { ServicesPage } from './pages/ServicesPage';
 import { WorkPage } from './pages/WorkPage';
-
-const PAGE_TITLES: Record<PageId, string> = {
-  home: 'Kilalidus — Software & Full-Stack Web Development',
-  services: 'Services — Kilalidus Engineering',
-  work: 'Work & Case Studies — Kilalidus Engineering',
-  about: 'About — Kilalidus Engineering',
-  contact: 'Contact & Project Quote — Kilalidus Engineering',
-};
 
 const THEME_STORAGE_KEY = 'kilalidus-theme-pref';
 
@@ -62,10 +55,6 @@ export default function App() {
   }, [isDark]);
 
   useEffect(() => {
-    document.title = PAGE_TITLES[activePage];
-  }, [activePage]);
-
-  useEffect(() => {
     const handlePopState = () => {
       setActivePage(getPageFromPathname(window.location.pathname));
       setNavContext(undefined);
@@ -90,6 +79,7 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen flex flex-col text-light-on-surface dark:text-dark-on-surface font-body antialiased transition-colors duration-200">
+      <SeoHead activePage={activePage} />
       <NextGenBackground isDark={isDark} />
       <ScrollProgressBar routeKey={activePage} />
       <CustomCursor />

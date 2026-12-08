@@ -1,5 +1,6 @@
 import {
   DELIVERY_STEPS,
+  ENGINEERING_FAQS,
   NavigationContext,
   PageId,
   SERVICE_PILLARS,
@@ -208,6 +209,52 @@ export function ServicesPage({ onNavigate }: ServicesPageProps) {
               </button>
             </div>
           </ScrollReveal>
+        </div>
+      </section>
+
+      {/* Engineering FAQ (SEO + GEO Structured Answers) */}
+      <section className="py-12 md:py-section-lg bg-light-surface-container-low/75 dark:bg-dark-surface-container-low/75 backdrop-blur-[2px] border-t border-light-outline-variant dark:border-dark-outline-variant/75">
+        <div className="max-w-4xl mx-auto px-4 md:px-8 flex flex-col gap-8">
+          <ScrollReveal direction="up" duration={1050} distance={24}>
+            <div className="flex flex-col gap-2">
+              <span className="font-mono text-mono-sm text-light-primary dark:text-dark-primary">
+                Frequently Asked Questions
+              </span>
+              <h2 className="font-display text-display-md-mobile md:text-display-md text-light-on-surface dark:text-white">
+                Common engineering &amp; engagement questions
+              </h2>
+            </div>
+          </ScrollReveal>
+
+          <div className="flex flex-col gap-3">
+            {ENGINEERING_FAQS.map((faq, idx) => (
+              <ScrollReveal
+                key={faq.question}
+                direction="up"
+                delay={idx * 80}
+                duration={1000}
+                distance={20}
+              >
+                <details
+                  open={idx === 0}
+                  className="group luxury-card rounded-lg overflow-hidden"
+                >
+                  <summary className="flex items-center justify-between gap-4 px-6 py-5 font-headline text-title-md text-brand-navy dark:text-white list-none cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+                    <span>{faq.question}</span>
+                    <MaterialIcon
+                      name="expand_more"
+                      className="text-headline-sm text-light-primary dark:text-dark-primary shrink-0 transition-transform duration-200 group-open:rotate-180"
+                    />
+                  </summary>
+                  <div className="px-6 pb-5 pt-1 border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60">
+                    <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+                      {faq.answer}
+                    </p>
+                  </div>
+                </details>
+              </ScrollReveal>
+            ))}
+          </div>
         </div>
       </section>
     </>
