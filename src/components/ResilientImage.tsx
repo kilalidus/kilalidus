@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { MaterialIcon } from './MaterialIcon';
 
 interface ResilientImageProps {
@@ -8,15 +8,17 @@ interface ResilientImageProps {
   fallbackLabel?: string;
   fallbackIcon?: string;
   variant?: 'light' | 'dark' | 'logo';
+  eager?: boolean;
 }
 
-export function ResilientImage({
+export const ResilientImage = memo(function ResilientImage({
   src,
   alt,
   className = '',
   fallbackLabel,
   fallbackIcon = 'deployed_code',
   variant = 'light',
+  eager = false,
 }: ResilientImageProps) {
   const [hasError, setHasError] = useState(false);
 
@@ -60,9 +62,12 @@ export function ResilientImage({
     <img
       src={src}
       alt={alt}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+      fetchPriority={eager ? 'high' : undefined}
       referrerPolicy="no-referrer"
       onError={() => setHasError(true)}
       className={className}
     />
   );
-}
+});

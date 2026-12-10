@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { MaterialIcon } from './MaterialIcon';
 
 interface DeviceShowcaseProps {
@@ -8,6 +8,7 @@ interface DeviceShowcaseProps {
   phoneImageLight?: string;
   title: string;
   liveUrl?: string;
+  isDark?: boolean;
 }
 
 interface ScaledLiveIframeProps {
@@ -25,24 +26,43 @@ function ScaledLiveIframe({ src, title, virtualWidth }: ScaledLiveIframeProps) {
     const el = containerRef.current;
     if (!el) return;
 
+    let rafId = 0;
     const update = () => {
-      setSize({ width: el.clientWidth, height: el.clientHeight });
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        const nextW = el.clientWidth;
+        const nextH = el.clientHeight;
+        setSize((prev) =>
+          prev.width === nextW && prev.height === nextH ? prev : { width: nextW, height: nextH }
+        );
+      });
     };
 
     update();
     const observer = new ResizeObserver(update);
     observer.observe(el);
-    return () => observer.disconnect();
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      observer.disconnect();
+    };
   }, []);
 
   const scale = size.width > 0 ? size.width / virtualWidth : 0.5;
   const virtualHeight = size.height > 0 && scale > 0 ? size.height / scale : 900;
 
   return (
-    <div ref={containerRef} className="relative w-full h-full overflow-hidden">
+    <div
+      ref={containerRef}
+      className="relative w-full h-full overflow-hidden"
+      style={{ contain: 'layout paint' }}
+    >
       {!loaded && (
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-light-surface-container-low/95 dark:bg-dark-surface-container-lowest/95 text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono text-[11px]">
-          <MaterialIcon name="language" className="text-title-lg text-light-primary dark:text-dark-primary animate-pulse" />
+          <MaterialIcon
+            name="language"
+            className="text-title-lg text-light-primary dark:text-dark-primary animate-pulse"
+          />
           <span>Loading live app…</span>
         </div>
       )}
@@ -65,33 +85,52 @@ function ScaledLiveIframe({ src, title, virtualWidth }: ScaledLiveIframeProps) {
   );
 }
 
-export function DeviceShowcase({
+export const DeviceShowcase = memo(function DeviceShowcase({
   laptopImage,
   phoneImage,
   laptopImageLight,
   phoneImageLight,
   title,
   liveUrl,
+  isDark = true,
 }: DeviceShowcaseProps) {
   const [mode, setMode] = useState<'preview' | 'live'>('preview');
   const displayDomain = liveUrl
     ? liveUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')
     : undefined;
 
+  const hasDualThemeImages = Boolean(laptopImageLight || phoneImageLight);
+  const activeLaptopSrc = !isDark && laptopImageLight ? laptopImageLight : laptopImage;
+  const activePhoneSrc = !isDark && phoneImageLight ? phoneImageLight : phoneImage;
+
   return (
     <div className="relative w-full overflow-hidden rounded-xl border border-light-outline-variant/80 dark:border-dark-outline-variant/80 bg-gradient-to-br from-[#EEF2FF] via-[#F8FAFF] to-[#E5EEFA] dark:from-[#06112E] dark:via-[#0B1C48] dark:to-[#05152C] transition-colors duration-300 p-4 sm:p-6 lg:p-8 flex flex-col gap-5">
-      {/* Subtle architectural ambient studio glow (Light & Dark tuned) */}
+      {/* Soft architectural ambient studio glow (radial gradients avoid heavy blur-3xl GPU passes) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-16 -left-12 w-72 h-72 rounded-full bg-brand-blue/12 dark:bg-brand-blue/28 blur-3xl transition-colors duration-300"
+        className="pointer-events-none absolute -top-24 -left-20 w-96 h-96 rounded-full opacity-90 dark:opacity-100"
+        style={{
+          background: isDark
+            ? 'radial-gradient(circle, rgba(0, 82, 204, 0.28) 0%, rgba(0, 82, 204, 0.08) 45%, transparent 72%)'
+            : 'radial-gradient(circle, rgba(0, 82, 204, 0.13) 0%, rgba(0, 82, 204, 0.04) 45%, transparent 72%)',
+        }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-16 right-8 w-64 h-64 rounded-full bg-emerald-500/14 dark:bg-emerald-500/20 blur-3xl transition-colors duration-300"
+        className="pointer-events-none absolute -bottom-24 right-2 w-96 h-96 rounded-full"
+        style={{
+          background: isDark
+            ? 'radial-gradient(circle, rgba(16, 185, 129, 0.19) 0%, rgba(16, 185, 129, 0.05) 46%, transparent 72%)'
+            : 'radial-gradient(circle, rgba(16, 185, 129, 0.14) 0%, rgba(16, 185, 129, 0.04) 46%, transparent 72%)',
+        }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-40 rounded-full bg-brand-amber/10 blur-3xl"
+        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[26rem] h-64 rounded-full"
+        style={{
+          background:
+            'radial-gradient(ellipse, rgba(252, 130, 12, 0.10) 0%, rgba(252, 130, 12, 0.03) 48%, transparent 74%)',
+        }}
       />
 
       {/* Top Studio Control Bar */}
@@ -176,26 +215,13 @@ export function DeviceShowcase({
                 />
               ) : (
                 <>
-                  {laptopImageLight ? (
-                    <>
-                      <img
-                        src={laptopImageLight}
-                        alt={`${title} light theme desktop screenshot on laptop`}
-                        className="block dark:hidden w-full h-full object-cover object-top"
-                      />
-                      <img
-                        src={laptopImage}
-                        alt={`${title} dark theme desktop screenshot on laptop`}
-                        className="hidden dark:block w-full h-full object-cover object-top"
-                      />
-                    </>
-                  ) : (
-                    <img
-                      src={laptopImage}
-                      alt={`${title} desktop screenshot on laptop`}
-                      className="w-full h-full object-cover object-top"
-                    />
-                  )}
+                  <img
+                    src={activeLaptopSrc}
+                    alt={`${title} desktop screenshot on laptop`}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover object-top"
+                  />
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-white/[0.02] to-white/[0.08]"
@@ -233,26 +259,13 @@ export function DeviceShowcase({
                 />
               ) : (
                 <>
-                  {phoneImageLight ? (
-                    <>
-                      <img
-                        src={phoneImageLight}
-                        alt={`${title} light theme mobile screenshot on smartphone`}
-                        className="block dark:hidden w-full h-full object-cover object-top"
-                      />
-                      <img
-                        src={phoneImage}
-                        alt={`${title} dark theme mobile screenshot on smartphone`}
-                        className="hidden dark:block w-full h-full object-cover object-top"
-                      />
-                    </>
-                  ) : (
-                    <img
-                      src={phoneImage}
-                      alt={`${title} mobile screenshot on smartphone`}
-                      className="w-full h-full object-cover object-top"
-                    />
-                  )}
+                  <img
+                    src={activePhoneSrc}
+                    alt={`${title} mobile screenshot on smartphone`}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover object-top"
+                  />
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-white/[0.02] to-white/[0.08]"
@@ -280,11 +293,13 @@ export function DeviceShowcase({
           <span>
             {mode === 'live'
               ? 'Live embedded app — scroll & click directly inside either device'
-              : 'Synced with Light & Dark theme · Click Live Interactive to scroll & explore'}
+              : hasDualThemeImages
+                ? 'Synced with Light & Dark theme · Click Live Interactive to scroll & explore'
+                : 'Click Live Interactive to scroll & explore directly inside either device'}
           </span>
         </span>
         <span className="hidden sm:inline opacity-80">1440px Desktop · 390px Mobile</span>
       </div>
     </div>
   );
-}
+});

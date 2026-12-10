@@ -242,6 +242,68 @@ export const CASE_STUDIES: CaseStudy[] = [
     recommendedBudget: '$15k – $35k (Full-Stack App)',
   },
   {
+    id: 'filmpora-global-cinema',
+    category: 'cloud',
+    title: 'Filmpora — Global Cinema, Series & Anime Platform',
+    shippedPeriod: 'Q1 2026',
+    durationLabel: '10 Weeks',
+    shortSubtitle: 'Media & Sync APIs • Live',
+    categoryLabel: 'Global Media Platform & Sync APIs • 10 Weeks',
+    scaleBadge: '11 Film Industries · Live 6h Sync',
+    liveUrl: 'https://filmpora.vercel.app/',
+    image: '/assets/projects/filmpora-laptop-dark.jpg',
+    laptopImage: '/assets/projects/filmpora-laptop-dark.jpg',
+    phoneImage: '/assets/projects/filmpora-phone-dark.jpg',
+    imageAlt: 'Filmpora global movie, TV series, and anime discovery platform displayed on laptop and mobile devices',
+    homeSummary:
+      'Zero-account global cinema, TV series, and anime platform aggregating 11 international film industries with a custom HD trailer player and 6-hour live catalog sync.',
+    fullSummary:
+      'Architected and launched Filmpora, a high-speed worldwide cinema discovery platform indexing Hollywood, Bollywood, K-Cinema, Japanese anime, European, Nollywood, and public-domain archives. Features an ad-clean custom HD trailer player, season episode guides, instant A–Z filtering, and automated multi-source catalog synchronization every 6 hours.',
+    homeMetric: 'Live on Vercel',
+    workMetric: '572+ Movies • 150+ Series • 11 Global Industries',
+    stack: ['React', 'TypeScript', 'Tailwind CSS', 'Multi-Source Sync APIs', 'Vercel'],
+    architectureHighlights: [
+      'Automated 6-hour multi-source ingestion synchronizing 11 global film industries, 7 genres, and public-domain archives',
+      'Custom ad-clean HD trailer player paired with season episode guides and direct public-domain streams & torrent downloads',
+      'Full SEO & GEO discovery graph with structured JSON-LD, XML sitemaps, and machine-readable llms-full.txt catalog feeds',
+    ],
+    milestones: [
+      {
+        phase: '01',
+        timeframe: 'Wk 01–02',
+        title: 'Multi-Industry Media Schema & Taxonomy',
+        deliverable:
+          'Modeled unified entities for movies, TV series, season episodes, anime, studios, and 11 regional film industry taxonomies.',
+        outcome: 'Consistent discovery across 572+ movies & 150+ series',
+      },
+      {
+        phase: '02',
+        timeframe: 'Wk 03–05',
+        title: 'Automated 6-Hour Multi-Source Sync Pipeline',
+        deliverable:
+          'Engineered resilient data aggregation pipelines refreshing trending global releases, official HD trailer embeds, and public-domain archives every 6 hours.',
+        outcome: 'Fresh zero-maintenance global catalog with manual sync trigger',
+      },
+      {
+        phase: '03',
+        timeframe: 'Wk 06–08',
+        title: 'Custom HD Trailer Player & Instant A–Z Search',
+        deliverable:
+          'Built the dark-cinema theater UI, instant client-side search across studios and titles, genre filters, and responsive mobile browsing.',
+        outcome: 'Sub-second browsing with zero login friction',
+      },
+      {
+        phase: '04',
+        timeframe: 'Wk 09–10',
+        title: 'SEO / GEO Indexing & Vercel Edge Launch',
+        deliverable:
+          'Shipped complete OpenGraph cards, Schema.org knowledge graphs, PWA web manifest, and llms.txt discovery endpoints on Vercel Edge.',
+        outcome: 'Live production release at filmpora.vercel.app',
+      },
+    ],
+    recommendedBudget: '$15k – $35k (Full-Stack App)',
+  },
+  {
     id: 'veltrix-cloud-billing',
     category: 'saas',
     title: 'Veltrix Cloud Billing',
@@ -618,7 +680,7 @@ export const PAGE_SEO: Record<PageId, PageSeoMeta> = {
       'Partner with Kilalidus for custom full-stack web apps, SaaS platforms, e-commerce PWAs, and cloud APIs. Direct senior engineering and 2-week sprints.',
     path: '/',
     keywords:
-      'Kilalidus, full-stack web developer, custom software engineering, SaaS development, React TypeScript studio, KILAJO, Suku.com, cloud APIs',
+      'Kilalidus, full-stack web developer, custom software engineering, SaaS development, React TypeScript studio, KILAJO, Suku.com, Filmpora, cloud APIs',
   },
   services: {
     title: 'Engineering Services — Kilalidus Full-Stack Studio',
@@ -631,10 +693,10 @@ export const PAGE_SEO: Record<PageId, PageSeoMeta> = {
   work: {
     title: 'Work & Case Studies — Kilalidus Shipped Systems',
     description:
-      'Inspect live products and case studies built by Kilalidus, including KILAJO Forex Risk OS and Suku.com Marketplace, with sprint milestones and metrics.',
+      'Inspect live products and case studies built by Kilalidus, including KILAJO Forex Risk OS, Suku.com Marketplace, and Filmpora Global Cinema.',
     path: '/work',
     keywords:
-      'software engineering portfolio, KILAJO forex journal, Suku.com marketplace, FinTech SaaS case studies, full-stack web development work',
+      'software engineering portfolio, KILAJO forex journal, Suku.com marketplace, Filmpora global movies, FinTech SaaS case studies, full-stack web development work',
   },
   about: {
     title: 'About Kilalidus — Senior Full-Stack Engineering',

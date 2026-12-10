@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { memo, useEffect, useRef } from 'react';
 
 interface GraphNode {
   x: number;
@@ -29,11 +29,84 @@ interface SpatialWave {
   alpha: number;
 }
 
+interface ThemeSpriteCache {
+  dark: boolean;
+  orbs: [HTMLCanvasElement, HTMLCanvasElement, HTMLCanvasElement];
+  gridPattern: CanvasPattern | null;
+}
+
 interface NextGenBackgroundProps {
   isDark: boolean;
 }
 
-export function NextGenBackground({ isDark }: NextGenBackgroundProps) {
+function createOrbSprite(
+  innerColor: string,
+  midColor: string,
+  midStop: number,
+  outerColor: string
+): HTMLCanvasElement {
+  const size = 256;
+  const off = document.createElement('canvas');
+  off.width = size;
+  off.height = size;
+  const octx = off.getContext('2d');
+  if (octx) {
+    const half = size * 0.5;
+    const g = octx.createRadialGradient(half, half, 0, half, half, half);
+    g.addColorStop(0, innerColor);
+    g.addColorStop(midStop, midColor);
+    g.addColorStop(1, outerColor);
+    octx.fillStyle = g;
+    octx.fillRect(0, 0, size, size);
+  }
+  return off;
+}
+
+function createGridPattern(
+  ctx: CanvasRenderingContext2D,
+  dark: boolean
+): CanvasPattern | null {
+  const spacing = 48;
+  const tile = document.createElement('canvas');
+  tile.width = spacing;
+  tile.height = spacing;
+  const tctx = tile.getContext('2d');
+  if (!tctx) return null;
+  tctx.fillStyle = dark ? 'rgba(178, 197, 255, 0.11)' : 'rgba(0, 61, 155, 0.075)';
+  tctx.fillRect(0, 0, 1.35, 1.35);
+  return ctx.createPattern(tile, 'repeat');
+}
+
+function buildThemeSprites(ctx: CanvasRenderingContext2D, dark: boolean): ThemeSpriteCache {
+  const clearStop = dark ? 'rgba(0, 15, 58, 0)' : 'rgba(250, 248, 255, 0)';
+  const orb1 = createOrbSprite(
+    dark ? 'rgba(0, 82, 204, 0.28)' : 'rgba(0, 82, 204, 0.13)',
+    dark ? 'rgba(12, 86, 208, 0.12)' : 'rgba(178, 197, 255, 0.08)',
+    0.5,
+    clearStop
+  );
+  const orb2 = createOrbSprite(
+    dark ? 'rgba(25, 40, 82, 0.55)' : 'rgba(0, 61, 155, 0.10)',
+    dark ? 'rgba(0, 61, 155, 0.16)' : 'rgba(208, 217, 255, 0.12)',
+    0.55,
+    clearStop
+  );
+  const orb3 = createOrbSprite(
+    dark ? 'rgba(252, 130, 12, 0.13)' : 'rgba(252, 130, 12, 0.075)',
+    dark ? 'rgba(252, 130, 12, 0.03)' : 'rgba(252, 130, 12, 0.02)',
+    0.55,
+    clearStop
+  );
+  return {
+    dark,
+    orbs: [orb1, orb2, orb3],
+    gridPattern: createGridPattern(ctx, dark),
+  };
+}
+
+export const NextGenBackground = memo(function NextGenBackground({
+  isDark,
+}: NextGenBackgroundProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const darkRef = useRef(isDark);
 
@@ -52,7 +125,8 @@ export function NextGenBackground({ isDark }: NextGenBackgroundProps) {
 
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Cap ambient background DPR at 1.25 to save ~61% VRAM & pixel fill cost with crisp visuals
+    let dpr = Math.min(window.devicePixelRatio || 1, 1.25);
 
     const pointer = {
       x: width * 0.5,
@@ -67,11 +141,24 @@ export function NextGenBackground({ isDark }: NextGenBackgroundProps) {
     let pulses: SignalPulse[] = [];
     let waves: SpatialWave[] = [];
     let rafId = 0;
+    let resizeTimer = 0;
     let paused = document.hidden;
+    let lastDrawTime = 0;
+    let sprites = buildThemeSprites(ctx, darkRef.current);
+
+    // Pre-allocated edge batch buckets to avoid per-frame allocations & minimize draw calls
+    const edgeBuckets: [number[], number[], number[], number[], number[]] = [[], [], [], [], []];
+
+    const isLowCoreDevice =
+      typeof navigator !== 'undefined' &&
+      typeof navigator.hardwareConcurrency === 'number' &&
+      navigator.hardwareConcurrency <= 4;
 
     const buildNodes = () => {
       const area = width * height;
-      const count = Math.max(34, Math.min(76, Math.floor(area / 21000)));
+      const densityDivisor = isLowCoreDevice ? 40000 : 32000;
+      const maxCount = isLowCoreDevice ? 36 : 48;
+      const count = Math.max(22, Math.min(maxCount, Math.floor(area / densityDivisor)));
       nodes = Array.from({ length: count }, (_, idx) => {
         const x = Math.random() * width;
         const y = Math.random() * height;
@@ -95,7 +182,7 @@ export function NextGenBackground({ isDark }: NextGenBackgroundProps) {
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
@@ -103,58 +190,46 @@ export function NextGenBackground({ isDark }: NextGenBackgroundProps) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       buildNodes();
       if (reducedMotion) {
-        drawFrame(0);
+        drawFrame(0, 1);
       }
     };
 
-    const drawAmbientOrbs = (t: number, dark: boolean) => {
-      const clearStop = dark ? 'rgba(0, 15, 58, 0)' : 'rgba(250, 248, 255, 0)';
+    const handleResize = () => {
+      if (resizeTimer) window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(resize, 150);
+    };
 
-      // Soft cobalt luminous field (top-right drifting)
+    const drawAmbientOrbs = (t: number) => {
+      const maxDim = Math.max(width, height);
+      const [orb1, orb2, orb3] = sprites.orbs;
+
       const orb1X = width * (0.78 + Math.sin(t * 0.00028) * 0.08);
       const orb1Y = height * (0.2 + Math.cos(t * 0.00022) * 0.07);
-      const r1 = Math.max(width, height) * 0.46;
-      const g1 = ctx.createRadialGradient(orb1X, orb1Y, 0, orb1X, orb1Y, r1);
-      g1.addColorStop(0, dark ? 'rgba(0, 82, 204, 0.28)' : 'rgba(0, 82, 204, 0.13)');
-      g1.addColorStop(0.5, dark ? 'rgba(12, 86, 208, 0.12)' : 'rgba(178, 197, 255, 0.08)');
-      g1.addColorStop(1, clearStop);
-      ctx.fillStyle = g1;
-      ctx.fillRect(0, 0, width, height);
+      const r1 = maxDim * 0.46;
+      ctx.drawImage(orb1, orb1X - r1, orb1Y - r1, r1 * 2, r1 * 2);
 
-      // Secondary deep-periwinkle field (bottom-left drifting)
       const orb2X = width * (0.18 + Math.cos(t * 0.00025) * 0.09);
       const orb2Y = height * (0.76 + Math.sin(t * 0.00031) * 0.08);
-      const r2 = Math.max(width, height) * 0.44;
-      const g2 = ctx.createRadialGradient(orb2X, orb2Y, 0, orb2X, orb2Y, r2);
-      g2.addColorStop(0, dark ? 'rgba(25, 40, 82, 0.55)' : 'rgba(0, 61, 155, 0.10)');
-      g2.addColorStop(0.55, dark ? 'rgba(0, 61, 155, 0.16)' : 'rgba(208, 217, 255, 0.12)');
-      g2.addColorStop(1, clearStop);
-      ctx.fillStyle = g2;
-      ctx.fillRect(0, 0, width, height);
+      const r2 = maxDim * 0.44;
+      ctx.drawImage(orb2, orb2X - r2, orb2Y - r2, r2 * 2, r2 * 2);
 
-      // Subtle warm amber spark field (center-right)
       const orb3X = width * (0.58 + Math.sin(t * 0.00019 + 1.4) * 0.14);
       const orb3Y = height * (0.52 + Math.cos(t * 0.00024 + 0.8) * 0.12);
-      const r3 = Math.max(width, height) * 0.28;
-      const g3 = ctx.createRadialGradient(orb3X, orb3Y, 0, orb3X, orb3Y, r3);
-      g3.addColorStop(0, dark ? 'rgba(252, 130, 12, 0.13)' : 'rgba(252, 130, 12, 0.075)');
-      g3.addColorStop(0.55, dark ? 'rgba(252, 130, 12, 0.03)' : 'rgba(252, 130, 12, 0.02)');
-      g3.addColorStop(1, clearStop);
-      ctx.fillStyle = g3;
-      ctx.fillRect(0, 0, width, height);
+      const r3 = maxDim * 0.28;
+      ctx.drawImage(orb3, orb3X - r3, orb3Y - r3, r3 * 2, r3 * 2);
     };
 
-    const drawPerspectiveGrid = (t: number, dark: boolean) => {
+    const drawPerspectiveGrid = (t: number) => {
+      if (!sprites.gridPattern) return;
       const spacing = 48;
-      const offsetY = -(scrollOffset * 0.15) % spacing;
-      const offsetX = Math.sin(t * 0.0002) * 8;
+      const offsetY = ((-(scrollOffset * 0.15) % spacing) + spacing) % spacing;
+      const offsetX = ((Math.sin(t * 0.0002) * 8) % spacing + spacing) % spacing;
 
-      ctx.fillStyle = dark ? 'rgba(178, 197, 255, 0.11)' : 'rgba(0, 61, 155, 0.075)';
-      for (let x = ((offsetX % spacing) + spacing) % spacing; x < width; x += spacing) {
-        for (let y = ((offsetY % spacing) + spacing) % spacing; y < height; y += spacing) {
-          ctx.fillRect(x, y, 1.35, 1.35);
-        }
-      }
+      ctx.save();
+      ctx.translate(offsetX - spacing, offsetY - spacing);
+      ctx.fillStyle = sprites.gridPattern;
+      ctx.fillRect(0, 0, width + spacing * 2, height + spacing * 2);
+      ctx.restore();
     };
 
     const drawHarmonicWaves = (t: number, dark: boolean) => {
@@ -193,8 +268,9 @@ export function NextGenBackground({ isDark }: NextGenBackgroundProps) {
         },
       ];
 
-      const step = 28;
-      for (const ribbon of ribbons) {
+      const step = 36;
+      for (let r = 0; r < ribbons.length; r++) {
+        const ribbon = ribbons[r];
         ctx.beginPath();
         for (let x = -step; x <= width + step; x += step) {
           const wave1 = Math.sin(x * ribbon.freq + t * ribbon.speed) * ribbon.amp;
@@ -223,17 +299,18 @@ export function NextGenBackground({ isDark }: NextGenBackgroundProps) {
       }
     };
 
-    const drawTopologyGraph = (t: number, dark: boolean) => {
+    const drawTopologyGraph = (t: number, dark: boolean, dtScale: number) => {
       const linkDist = Math.min(185, Math.max(130, width * 0.125));
       const linkDistSq = linkDist * linkDist;
       const pointerRadius = 210;
       const pointerRadiusSq = pointerRadius * pointerRadius;
+      const ease = Math.min(0.35, 0.12 * dtScale);
 
       for (let i = 0; i < nodes.length; i++) {
         const n = nodes[i];
         if (!reducedMotion) {
-          n.baseX += n.vx;
-          n.baseY += n.vy;
+          n.baseX += n.vx * dtScale;
+          n.baseY += n.vy * dtScale;
 
           if (n.baseX < -24) n.baseX = width + 24;
           if (n.baseX > width + 24) n.baseX = -24;
@@ -257,9 +334,14 @@ export function NextGenBackground({ isDark }: NextGenBackgroundProps) {
             }
           }
 
-          n.x += (targetX - n.x) * 0.12;
-          n.y += (targetY - n.y) * 0.12;
+          n.x += (targetX - n.x) * ease;
+          n.y += (targetY - n.y) * ease;
         }
+      }
+
+      // Clear pre-allocated edge buckets
+      for (let b = 0; b < edgeBuckets.length; b++) {
+        edgeBuckets[b].length = 0;
       }
 
       for (let i = 0; i < nodes.length; i++) {
@@ -276,7 +358,9 @@ export function NextGenBackground({ isDark }: NextGenBackgroundProps) {
             if (pointer.active) {
               const midX = (a.x + b.x) * 0.5;
               const midY = (a.y + b.y) * 0.5;
-              const pDistSq = (midX - pointer.x) ** 2 + (midY - pointer.y) ** 2;
+              const pdx = midX - pointer.x;
+              const pdy = midY - pointer.y;
+              const pDistSq = pdx * pdx + pdy * pdy;
               if (pDistSq < pointerRadiusSq) {
                 boost = (1 - Math.sqrt(pDistSq) / pointerRadius) * 0.28;
               }
@@ -285,18 +369,18 @@ export function NextGenBackground({ isDark }: NextGenBackgroundProps) {
             const alpha = Math.min(dark ? 0.5 : 0.42, ratio * (dark ? 0.22 : 0.17) + boost);
             const useAmber = (a.isAccent || b.isAccent) && boost > 0.08;
 
-            ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(b.x, b.y);
-            ctx.strokeStyle = useAmber
-              ? `rgba(252, 130, 12, ${alpha.toFixed(3)})`
-              : dark
-                ? `rgba(178, 197, 255, ${alpha.toFixed(3)})`
-                : `rgba(0, 82, 204, ${alpha.toFixed(3)})`;
-            ctx.lineWidth = boost > 0.05 ? 1.15 : 0.8;
-            ctx.stroke();
+            const bucketIdx = useAmber
+              ? 4
+              : alpha < 0.09
+                ? 0
+                : alpha < 0.16
+                  ? 1
+                  : alpha < 0.26
+                    ? 2
+                    : 3;
+            edgeBuckets[bucketIdx].push(a.x, a.y, b.x, b.y);
 
-            if (!reducedMotion && pulses.length < 18 && Math.random() < 0.00055) {
+            if (!reducedMotion && pulses.length < 14 && Math.random() < 0.00085 * dtScale) {
               pulses.push({
                 fromIndex: i,
                 toIndex: j,
@@ -309,9 +393,39 @@ export function NextGenBackground({ isDark }: NextGenBackgroundProps) {
         }
       }
 
+      // Draw all edges in 5 batched stroke calls instead of 150+ individual strokes
+      const bucketStyles = dark
+        ? [
+            'rgba(178, 197, 255, 0.065)',
+            'rgba(178, 197, 255, 0.125)',
+            'rgba(178, 197, 255, 0.21)',
+            'rgba(178, 197, 255, 0.36)',
+            'rgba(252, 130, 12, 0.36)',
+          ]
+        : [
+            'rgba(0, 82, 204, 0.055)',
+            'rgba(0, 82, 204, 0.11)',
+            'rgba(0, 82, 204, 0.19)',
+            'rgba(0, 82, 204, 0.32)',
+            'rgba(252, 130, 12, 0.34)',
+          ];
+
+      for (let b = 0; b < edgeBuckets.length; b++) {
+        const coords = edgeBuckets[b];
+        if (coords.length === 0) continue;
+        ctx.beginPath();
+        for (let k = 0; k < coords.length; k += 4) {
+          ctx.moveTo(coords[k], coords[k + 1]);
+          ctx.lineTo(coords[k + 2], coords[k + 3]);
+        }
+        ctx.strokeStyle = bucketStyles[b];
+        ctx.lineWidth = b >= 3 ? 1.15 : 0.8;
+        ctx.stroke();
+      }
+
       for (let i = pulses.length - 1; i >= 0; i--) {
         const p = pulses[i];
-        p.progress += p.speed;
+        p.progress += p.speed * dtScale;
         const a = nodes[p.fromIndex];
         const b = nodes[p.toIndex];
         if (!a || !b || p.progress >= 1) {
@@ -333,19 +447,19 @@ export function NextGenBackground({ isDark }: NextGenBackgroundProps) {
         ctx.beginPath();
         ctx.arc(px, py, 2.5, 0, Math.PI * 2);
         ctx.fillStyle = p.isAccent
-          ? `rgba(252, 130, 12, ${(glowAlpha * 0.92).toFixed(3)})`
+          ? `rgba(252, 130, 12, ${(glowAlpha * 0.92).toFixed(2)})`
           : dark
-            ? `rgba(178, 197, 255, ${(glowAlpha * 0.92).toFixed(3)})`
-            : `rgba(0, 82, 204, ${(glowAlpha * 0.82).toFixed(3)})`;
+            ? `rgba(178, 197, 255, ${(glowAlpha * 0.92).toFixed(2)})`
+            : `rgba(0, 82, 204, ${(glowAlpha * 0.82).toFixed(2)})`;
         ctx.fill();
 
         ctx.beginPath();
         ctx.arc(px, py, 6.5, 0, Math.PI * 2);
         ctx.fillStyle = p.isAccent
-          ? `rgba(252, 130, 12, ${(glowAlpha * 0.24).toFixed(3)})`
+          ? `rgba(252, 130, 12, ${(glowAlpha * 0.24).toFixed(2)})`
           : dark
-            ? `rgba(178, 197, 255, ${(glowAlpha * 0.22).toFixed(3)})`
-            : `rgba(0, 82, 204, ${(glowAlpha * 0.16).toFixed(3)})`;
+            ? `rgba(178, 197, 255, ${(glowAlpha * 0.22).toFixed(2)})`
+            : `rgba(0, 82, 204, ${(glowAlpha * 0.16).toFixed(2)})`;
         ctx.fill();
       }
 
@@ -355,31 +469,33 @@ export function NextGenBackground({ isDark }: NextGenBackgroundProps) {
         ctx.beginPath();
         ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
         ctx.fillStyle = n.isAccent
-          ? `rgba(252, 130, 12, ${((dark ? 0.75 : 0.55) * pulse).toFixed(3)})`
+          ? `rgba(252, 130, 12, ${((dark ? 0.75 : 0.55) * pulse).toFixed(2)})`
           : dark
-            ? `rgba(178, 197, 255, ${(0.56 * pulse).toFixed(3)})`
-            : `rgba(0, 61, 155, ${(0.38 * pulse).toFixed(3)})`;
+            ? `rgba(178, 197, 255, ${(0.56 * pulse).toFixed(2)})`
+            : `rgba(0, 61, 155, ${(0.38 * pulse).toFixed(2)})`;
         ctx.fill();
 
         if (n.depth > 1.05) {
           ctx.beginPath();
           ctx.arc(n.x, n.y, n.radius * 2.4, 0, Math.PI * 2);
           ctx.strokeStyle = n.isAccent
-            ? `rgba(252, 130, 12, ${((dark ? 0.28 : 0.18) * pulse).toFixed(3)})`
+            ? `rgba(252, 130, 12, ${((dark ? 0.28 : 0.18) * pulse).toFixed(2)})`
             : dark
-              ? `rgba(178, 197, 255, ${(0.22 * pulse).toFixed(3)})`
-              : `rgba(0, 82, 204, ${(0.15 * pulse).toFixed(3)})`;
+              ? `rgba(178, 197, 255, ${(0.22 * pulse).toFixed(2)})`
+              : `rgba(0, 82, 204, ${(0.15 * pulse).toFixed(2)})`;
           ctx.lineWidth = 0.75;
           ctx.stroke();
         }
       }
     };
 
-    const drawSpatialWaves = (dark: boolean) => {
+    const drawSpatialWaves = (dark: boolean, dtScale: number) => {
+      const decay = Math.pow(0.945, dtScale);
+      const grow = Math.min(0.25, 0.055 * dtScale);
       for (let i = waves.length - 1; i >= 0; i--) {
         const w = waves[i];
-        w.radius += (w.maxRadius - w.radius) * 0.055;
-        w.alpha *= 0.945;
+        w.radius += (w.maxRadius - w.radius) * grow;
+        w.alpha *= decay;
 
         if (w.alpha < 0.01) {
           waves.splice(i, 1);
@@ -389,39 +505,53 @@ export function NextGenBackground({ isDark }: NextGenBackgroundProps) {
         ctx.beginPath();
         ctx.arc(w.x, w.y, w.radius, 0, Math.PI * 2);
         ctx.strokeStyle = dark
-          ? `rgba(178, 197, 255, ${(w.alpha * 0.36).toFixed(3)})`
-          : `rgba(0, 82, 204, ${(w.alpha * 0.32).toFixed(3)})`;
+          ? `rgba(178, 197, 255, ${(w.alpha * 0.36).toFixed(2)})`
+          : `rgba(0, 82, 204, ${(w.alpha * 0.32).toFixed(2)})`;
         ctx.lineWidth = 1.25;
         ctx.stroke();
       }
     };
 
-    const drawFrame = (t: number) => {
+    const drawFrame = (t: number, dtScale: number) => {
       const dark = darkRef.current;
+      if (sprites.dark !== dark) {
+        sprites = buildThemeSprites(ctx, dark);
+      }
+
       ctx.clearRect(0, 0, width, height);
 
-      pointer.x += (pointer.targetX - pointer.x) * 0.08;
-      pointer.y += (pointer.targetY - pointer.y) * 0.08;
+      const pointerEase = Math.min(0.28, 0.08 * dtScale);
+      pointer.x += (pointer.targetX - pointer.x) * pointerEase;
+      pointer.y += (pointer.targetY - pointer.y) * pointerEase;
 
-      drawAmbientOrbs(t, dark);
-      drawPerspectiveGrid(t, dark);
+      drawAmbientOrbs(t);
+      drawPerspectiveGrid(t);
       drawHarmonicWaves(t, dark);
-      drawTopologyGraph(t, dark);
-      drawSpatialWaves(dark);
+      drawTopologyGraph(t, dark, dtScale);
+      drawSpatialWaves(dark, dtScale);
     };
+
+    // Pace ambient background at ~30 FPS (smooth, low power) with delta-time normalized motion
+    const FRAME_INTERVAL = 1000 / 30;
 
     const animate = (t: number) => {
       if (paused || reducedMotion) return;
-      drawFrame(t);
+      const elapsed = lastDrawTime ? t - lastDrawTime : FRAME_INTERVAL;
+      if (elapsed >= FRAME_INTERVAL - 2) {
+        const dtScale = Math.min(3, Math.max(0.5, elapsed / 16.667));
+        lastDrawTime = t;
+        drawFrame(t, dtScale);
+      }
       rafId = window.requestAnimationFrame(animate);
     };
 
     const startLoop = () => {
       if (reducedMotion) {
-        drawFrame(0);
+        drawFrame(0, 1);
         return;
       }
       if (!paused && !rafId) {
+        lastDrawTime = 0;
         rafId = window.requestAnimationFrame(animate);
       }
     };
@@ -479,7 +609,7 @@ export function NextGenBackground({ isDark }: NextGenBackgroundProps) {
     resize();
     startLoop();
 
-    window.addEventListener('resize', resize);
+    window.addEventListener('resize', handleResize);
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     document.addEventListener('mouseleave', handlePointerLeave);
     window.addEventListener('pointerdown', handlePointerDown, { passive: true });
@@ -489,7 +619,8 @@ export function NextGenBackground({ isDark }: NextGenBackgroundProps) {
 
     return () => {
       stopLoop();
-      window.removeEventListener('resize', resize);
+      if (resizeTimer) window.clearTimeout(resizeTimer);
+      window.removeEventListener('resize', handleResize);
       window.removeEventListener('pointermove', handlePointerMove);
       document.removeEventListener('mouseleave', handlePointerLeave);
       window.removeEventListener('pointerdown', handlePointerDown);
@@ -507,4 +638,4 @@ export function NextGenBackground({ isDark }: NextGenBackgroundProps) {
       <canvas ref={canvasRef} className="block w-full h-full" />
     </div>
   );
-}
+});

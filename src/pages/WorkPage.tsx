@@ -12,6 +12,7 @@ import { ScrollReveal } from '../components/ScrollReveal';
 interface WorkPageProps {
   onNavigate: (page: PageId, context?: NavigationContext) => void;
   highlightCaseId?: string;
+  isDark: boolean;
 }
 
 const FILTER_OPTIONS: { id: CaseCategory; label: string }[] = [
@@ -21,7 +22,7 @@ const FILTER_OPTIONS: { id: CaseCategory; label: string }[] = [
   { id: 'cloud', label: 'APIs & Cloud' },
 ];
 
-export function WorkPage({ onNavigate, highlightCaseId }: WorkPageProps) {
+export function WorkPage({ onNavigate, highlightCaseId, isDark }: WorkPageProps) {
   const [selectedCategory, setSelectedCategory] = useState<CaseCategory>('all');
   const [expandedCaseId, setExpandedCaseId] = useState<string | null>(
     highlightCaseId ?? CASE_STUDIES[0].id
@@ -118,6 +119,7 @@ export function WorkPage({ onNavigate, highlightCaseId }: WorkPageProps) {
             expandedCaseId={expandedCaseId}
             onToggleExpand={handleToggleExpand}
             onNavigate={onNavigate}
+            isDark={isDark}
           />
         </div>
       </section>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 
 interface TrailPoint {
   x: number;
@@ -27,7 +27,7 @@ const TEXT_INPUT_SELECTOR =
   'input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]), textarea, [contenteditable="true"]';
 const DARK_SURFACE_SELECTOR = 'footer, .bg-brand-navy, .luxury-monolith, .hero-showcase-media';
 
-export function CustomCursor() {
+export const CustomCursor = memo(function CustomCursor() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const pointerRef = useRef<HTMLDivElement | null>(null);
   const ringRef = useRef<HTMLDivElement | null>(null);
@@ -57,6 +57,9 @@ export function CustomCursor() {
     ripples: [] as ClickRipple[],
     rafId: 0,
     active: false,
+    canvasDirty: false,
+    lastMoveTime: 0,
+    lastTarget: null as Element | null,
   });
 
   useEffect(() => {
@@ -88,10 +91,11 @@ export function CustomCursor() {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
     const st = stateRef.current;
+    let resizeTimer = 0;
 
     const resizeCanvas = () => {
       if (!canvas) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.floor(window.innerWidth * dpr);
       canvas.height = Math.floor(window.innerHeight * dpr);
       canvas.style.width = `${window.innerWidth}px`;
@@ -99,10 +103,16 @@ export function CustomCursor() {
       if (ctx) {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
+      st.canvasDirty = false;
+    };
+
+    const handleResize = () => {
+      if (resizeTimer) window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(resizeCanvas, 150);
     };
 
     resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('resize', handleResize);
 
     const scheduleRender = () => {
       if (!st.active) {
@@ -111,7 +121,7 @@ export function CustomCursor() {
       }
     };
 
-    const render = () => {
+    const render = (now: number) => {
       // Spring-follow ring
       const dx = st.mouseX - st.ringX;
       const dy = st.mouseY - st.ringY;
@@ -141,8 +151,11 @@ export function CustomCursor() {
       if (barsRef.current) {
         barsRef.current.style.transform = `translate3d(${st.ringX + 18}px, ${st.ringY + 14}px, 0)`;
         const children = barsRef.current.children;
-        const t = performance.now() * 0.008;
-        const energy = Math.min(1, st.smoothedSpeed / 22 + (st.mode === 'interactive' ? 0.45 : 0.12));
+        const t = now * 0.008;
+        const energy = Math.min(
+          1,
+          st.smoothedSpeed / 22 + (st.mode === 'interactive' ? 0.45 : 0.12)
+        );
         for (let i = 0; i < children.length; i++) {
           const bar = children[i] as HTMLElement;
           const wave = 0.35 + 0.65 * Math.abs(Math.sin(t + i * 1.15));
@@ -151,91 +164,101 @@ export function CustomCursor() {
         }
       }
 
-      // Draw canvas visualizer trail & click ripples
-      if (ctx && canvas) {
+      // Draw canvas visualizer trail & click ripples only when active or clearing final frame
+      const hasCanvasEffects = st.trail.length > 0 || st.ripples.length > 0;
+      if (ctx && canvas && (hasCanvasEffects || st.canvasDirty)) {
         ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
-        // Connected subtle spectrum filament + nodes
-        if (st.trail.length > 1) {
-          for (let i = 1; i < st.trail.length; i++) {
-            const p0 = st.trail[i - 1];
-            const p1 = st.trail[i];
-            const progress = p1.life / p1.maxLife;
-            ctx.beginPath();
-            ctx.moveTo(p0.x, p0.y);
-            ctx.lineTo(p1.x, p1.y);
-            ctx.strokeStyle =
-              p1.hue === 'amber'
-                ? `rgba(252, 130, 12, ${(progress * 0.42).toFixed(3)})`
-                : st.onDark
-                  ? `rgba(178, 197, 255, ${(progress * 0.45).toFixed(3)})`
-                  : `rgba(0, 82, 204, ${(progress * 0.34).toFixed(3)})`;
-            ctx.lineWidth = Math.max(1, progress * 2.4);
+        if (hasCanvasEffects) {
+          st.canvasDirty = true;
+
+          // Connected subtle spectrum filament + nodes
+          if (st.trail.length > 1) {
             ctx.lineCap = 'round';
+            for (let i = 1; i < st.trail.length; i++) {
+              const p0 = st.trail[i - 1];
+              const p1 = st.trail[i];
+              const progress = p1.life / p1.maxLife;
+              ctx.beginPath();
+              ctx.moveTo(p0.x, p0.y);
+              ctx.lineTo(p1.x, p1.y);
+              ctx.strokeStyle =
+                p1.hue === 'amber'
+                  ? `rgba(252, 130, 12, ${(progress * 0.42).toFixed(2)})`
+                  : st.onDark
+                    ? `rgba(178, 197, 255, ${(progress * 0.45).toFixed(2)})`
+                    : `rgba(0, 82, 204, ${(progress * 0.34).toFixed(2)})`;
+              ctx.lineWidth = Math.max(1, progress * 2.4);
+              ctx.stroke();
+            }
+          }
+
+          // Decay & draw nodes
+          for (let i = st.trail.length - 1; i >= 0; i--) {
+            const p = st.trail[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vx *= 0.94;
+            p.vy *= 0.94;
+            p.life -= 1;
+
+            if (p.life <= 0) {
+              st.trail.splice(i, 1);
+              continue;
+            }
+
+            const alpha = p.life / p.maxLife;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.radius * alpha, 0, Math.PI * 2);
+            ctx.fillStyle =
+              p.hue === 'amber'
+                ? `rgba(252, 130, 12, ${(alpha * 0.72).toFixed(2)})`
+                : st.onDark
+                  ? `rgba(178, 197, 255, ${(alpha * 0.7).toFixed(2)})`
+                  : `rgba(0, 61, 155, ${(alpha * 0.55).toFixed(2)})`;
+            ctx.fill();
+          }
+
+          // Draw click shockwave ripples
+          for (let i = st.ripples.length - 1; i >= 0; i--) {
+            const r = st.ripples[i];
+            r.radius += (r.maxRadius - r.radius) * 0.16;
+            r.alpha *= 0.88;
+
+            if (r.alpha < 0.02) {
+              st.ripples.splice(i, 1);
+              continue;
+            }
+
+            ctx.beginPath();
+            ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(252, 130, 12, ${r.alpha.toFixed(2)})`;
+            ctx.lineWidth = 1.75;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(r.x, r.y, r.radius * 0.58, 0, Math.PI * 2);
+            ctx.strokeStyle = st.onDark
+              ? `rgba(178, 197, 255, ${(r.alpha * 0.75).toFixed(2)})`
+              : `rgba(0, 82, 204, ${(r.alpha * 0.65).toFixed(2)})`;
+            ctx.lineWidth = 1;
             ctx.stroke();
           }
-        }
-
-        // Decay & draw nodes
-        for (let i = st.trail.length - 1; i >= 0; i--) {
-          const p = st.trail[i];
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vx *= 0.94;
-          p.vy *= 0.94;
-          p.life -= 1;
-
-          if (p.life <= 0) {
-            st.trail.splice(i, 1);
-            continue;
-          }
-
-          const alpha = p.life / p.maxLife;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.radius * alpha, 0, Math.PI * 2);
-          ctx.fillStyle =
-            p.hue === 'amber'
-              ? `rgba(252, 130, 12, ${(alpha * 0.72).toFixed(3)})`
-              : st.onDark
-                ? `rgba(178, 197, 255, ${(alpha * 0.7).toFixed(3)})`
-                : `rgba(0, 61, 155, ${(alpha * 0.55).toFixed(3)})`;
-          ctx.fill();
-        }
-
-        // Draw click shockwave ripples
-        for (let i = st.ripples.length - 1; i >= 0; i--) {
-          const r = st.ripples[i];
-          r.radius += (r.maxRadius - r.radius) * 0.16;
-          r.alpha *= 0.88;
-
-          if (r.alpha < 0.02) {
-            st.ripples.splice(i, 1);
-            continue;
-          }
-
-          ctx.beginPath();
-          ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(252, 130, 12, ${r.alpha.toFixed(3)})`;
-          ctx.lineWidth = 1.75;
-          ctx.stroke();
-
-          ctx.beginPath();
-          ctx.arc(r.x, r.y, r.radius * 0.58, 0, Math.PI * 2);
-          ctx.strokeStyle = st.onDark
-            ? `rgba(178, 197, 255, ${(r.alpha * 0.75).toFixed(3)})`
-            : `rgba(0, 82, 204, ${(r.alpha * 0.65).toFixed(3)})`;
-          ctx.lineWidth = 1;
-          ctx.stroke();
+        } else {
+          st.canvasDirty = false;
         }
       }
 
+      // Settle to 0% CPU once pointer motion, spring, trail, and ripples finish (even on interactive hover after 650ms idle)
+      const interactiveIdle = st.mode !== 'interactive' || now - st.lastMoveTime > 650;
       const settled =
         Math.abs(dx) < 0.15 &&
         Math.abs(dy) < 0.15 &&
         st.smoothedSpeed < 0.08 &&
         st.trail.length === 0 &&
         st.ripples.length === 0 &&
-        st.mode !== 'interactive';
+        !st.canvasDirty &&
+        interactiveIdle;
 
       if (!settled && st.visible) {
         st.rafId = window.requestAnimationFrame(render);
@@ -249,6 +272,7 @@ export function CustomCursor() {
 
       const x = e.clientX;
       const y = e.clientY;
+      st.lastMoveTime = performance.now();
 
       if (!st.visible) {
         st.visible = true;
@@ -266,19 +290,19 @@ export function CustomCursor() {
       st.mouseY = y;
 
       // Spawn visualizer particles along motion path
-      if (dist > 3.5) {
+      if (dist > 4) {
         const isInteractive = st.mode === 'interactive';
         st.trail.push({
           x,
           y,
           vx: (Math.random() - 0.5) * 0.6,
           vy: (Math.random() - 0.5) * 0.6,
-          life: 20,
-          maxLife: 20,
+          life: 18,
+          maxLife: 18,
           radius: isInteractive ? 2.8 : 2.1,
           hue: isInteractive || dist > 22 ? 'amber' : 'blue',
         });
-        if (st.trail.length > 26) {
+        if (st.trail.length > 20) {
           st.trail.shift();
         }
       }
@@ -286,9 +310,10 @@ export function CustomCursor() {
       st.lastX = x;
       st.lastY = y;
 
-      // Detect hover context
+      // Detect hover context only when the hovered DOM element changes
       const target = e.target as Element | null;
-      if (target) {
+      if (target && target !== st.lastTarget) {
+        st.lastTarget = target;
         const isText = Boolean(target.closest(TEXT_INPUT_SELECTOR));
         const isInteractive = !isText && Boolean(target.closest(INTERACTIVE_SELECTOR));
         const nextMode: CursorMode = isText
@@ -316,6 +341,7 @@ export function CustomCursor() {
 
     const handlePointerDown = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+      st.lastMoveTime = performance.now();
       st.pressed = true;
       setPressed(true);
       st.ripples.push({
@@ -336,11 +362,13 @@ export function CustomCursor() {
 
     const handlePointerLeave = () => {
       st.visible = false;
+      st.lastTarget = null;
       setVisible(false);
       document.documentElement.classList.remove('has-custom-cursor');
     };
 
     const themeObserver = new MutationObserver(() => {
+      st.lastTarget = null;
       const globalDark = document.documentElement.classList.contains('dark');
       if (globalDark !== st.onDark) {
         st.onDark = globalDark;
@@ -360,7 +388,8 @@ export function CustomCursor() {
 
     return () => {
       themeObserver.disconnect();
-      window.removeEventListener('resize', resizeCanvas);
+      if (resizeTimer) window.clearTimeout(resizeTimer);
+      window.removeEventListener('resize', handleResize);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('pointerup', handlePointerUp);
@@ -499,4 +528,4 @@ export function CustomCursor() {
       </div>
     </div>
   );
-}
+});

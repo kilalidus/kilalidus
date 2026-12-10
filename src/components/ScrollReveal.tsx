@@ -12,6 +12,53 @@ interface ScrollRevealProps {
   immediate?: boolean;
 }
 
+// Shared single IntersectionObserver across all ScrollReveal instances to minimize overhead
+let sharedObserver: IntersectionObserver | null = null;
+const revealCallbacks = new WeakMap<Element, () => void>();
+
+function getSharedObserver(): IntersectionObserver | null {
+  if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') {
+    return null;
+  }
+  if (!sharedObserver) {
+    sharedObserver = new IntersectionObserver(
+      (entries) => {
+        for (let i = 0; i < entries.length; i++) {
+          const entry = entries[i];
+          if (entry.isIntersecting) {
+            const cb = revealCallbacks.get(entry.target);
+            if (cb) {
+              revealCallbacks.delete(entry.target);
+              sharedObserver?.unobserve(entry.target);
+              cb();
+            }
+          }
+        }
+      },
+      {
+        threshold: 0.08,
+        rootMargin: '0px 0px -36px 0px',
+      }
+    );
+  }
+  return sharedObserver;
+}
+
+// Shared reduced-motion subscription across all instances
+let reducedMotionMql: MediaQueryList | null = null;
+const reducedMotionListeners = new Set<(matches: boolean) => void>();
+
+function getReducedMotionMatches(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (!reducedMotionMql) {
+    reducedMotionMql = window.matchMedia('(prefers-reduced-motion: reduce)');
+    reducedMotionMql.addEventListener('change', (e) => {
+      reducedMotionListeners.forEach((fn) => fn(e.matches));
+    });
+  }
+  return reducedMotionMql.matches;
+}
+
 function getHiddenTransform(direction: RevealDirection, distance: number): string {
   switch (direction) {
     case 'up':
@@ -40,26 +87,29 @@ export function ScrollReveal({
   immediate = false,
 }: ScrollRevealProps) {
   const ref = useRef<HTMLDivElement | null>(null);
-  const [reducedMotion, setReducedMotion] = useState(() =>
-    typeof window !== 'undefined'
-      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      : false
-  );
+  const [reducedMotion, setReducedMotion] = useState(getReducedMotionMatches);
   const [visible, setVisible] = useState(reducedMotion);
+  // Once the reveal transition settles, release GPU compositing layers (will-change/filter)
+  const [settled, setSettled] = useState(reducedMotion);
 
   useEffect(() => {
-    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const onChange = () => {
-      setReducedMotion(query.matches);
-      if (query.matches) setVisible(true);
+    const onChange = (matches: boolean) => {
+      setReducedMotion(matches);
+      if (matches) {
+        setVisible(true);
+        setSettled(true);
+      }
     };
-    query.addEventListener('change', onChange);
-    return () => query.removeEventListener('change', onChange);
+    reducedMotionListeners.add(onChange);
+    return () => {
+      reducedMotionListeners.delete(onChange);
+    };
   }, []);
 
   useEffect(() => {
     if (reducedMotion) {
       setVisible(true);
+      setSettled(true);
       return;
     }
 
@@ -73,7 +123,6 @@ export function ScrollReveal({
     const el = ref.current;
     if (!el) return;
 
-    // Immediately reveal if already within viewport on initial paint
     const rect = el.getBoundingClientRect();
     if (rect.top < window.innerHeight * 0.96 && rect.bottom > 0) {
       const raf = window.requestAnimationFrame(() => {
@@ -82,51 +131,47 @@ export function ScrollReveal({
       return () => window.cancelAnimationFrame(raf);
     }
 
-    if (typeof IntersectionObserver === 'undefined') {
+    const observer = getSharedObserver();
+    if (!observer) {
       setVisible(true);
+      setSettled(true);
       return;
     }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setVisible(true);
-            observer.disconnect();
-            break;
-          }
-        }
-      },
-      {
-        threshold: 0.08,
-        rootMargin: '0px 0px -36px 0px',
-      }
-    );
-
+    revealCallbacks.set(el, () => setVisible(true));
     observer.observe(el);
-    return () => observer.disconnect();
+    return () => {
+      revealCallbacks.delete(el);
+      observer.unobserve(el);
+    };
   }, [immediate, reducedMotion]);
 
-  const transitionStyle = reducedMotion
-    ? undefined
-    : {
-        opacity: visible ? 1 : 0,
-        transform: visible
-          ? 'translate3d(0, 0, 0) scale(1)'
-          : getHiddenTransform(direction, distance),
-        filter: visible ? 'blur(0px)' : 'blur(4px)',
-        transitionProperty: 'opacity, transform, filter',
-        transitionDuration: `${duration}ms`,
-        transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
-        transitionDelay: `${delay}ms`,
-      };
+  useEffect(() => {
+    if (!visible || settled || reducedMotion) return;
+    const timer = window.setTimeout(() => {
+      setSettled(true);
+    }, delay + duration + 80);
+    return () => window.clearTimeout(timer);
+  }, [visible, settled, reducedMotion, delay, duration]);
+
+  const transitionStyle =
+    reducedMotion || settled
+      ? undefined
+      : {
+          opacity: visible ? 1 : 0,
+          transform: visible
+            ? 'translate3d(0, 0, 0) scale(1)'
+            : getHiddenTransform(direction, distance),
+          filter: visible ? 'blur(0px)' : 'blur(4px)',
+          transitionProperty: 'opacity, transform, filter',
+          transitionDuration: `${duration}ms`,
+          transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
+          transitionDelay: `${delay}ms`,
+          willChange: 'opacity, transform, filter',
+        };
 
   return (
-    <div
-      ref={ref}
-      style={transitionStyle}
-      className={`will-change-[opacity,transform,filter] ${className}`}
-    >
+    <div ref={ref} style={transitionStyle} className={className}>
       {children}
     </div>
   );

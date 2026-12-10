@@ -1,10 +1,12 @@
-import { useEffect, useRef } from 'react';
+import { memo, useEffect, useRef } from 'react';
 
 interface ScrollProgressBarProps {
   routeKey: string;
 }
 
-export function ScrollProgressBar({ routeKey }: ScrollProgressBarProps) {
+export const ScrollProgressBar = memo(function ScrollProgressBar({
+  routeKey,
+}: ScrollProgressBarProps) {
   const fillRef = useRef<HTMLDivElement | null>(null);
   const glowRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
@@ -113,4 +115,4 @@ export function ScrollProgressBar({ routeKey }: ScrollProgressBarProps) {
       />
     </div>
   );
-}
+});

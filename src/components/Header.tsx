@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { BRAND_ASSETS, NAV_ITEMS, NavigationContext, PageId } from '../data/kilalidusData';
 import { MaterialIcon } from './MaterialIcon';
 import { ResilientImage } from './ResilientImage';
@@ -10,7 +10,12 @@ interface HeaderProps {
   onNavigate: (page: PageId, context?: NavigationContext) => void;
 }
 
-export function Header({ activePage, isDark, onToggleTheme, onNavigate }: HeaderProps) {
+export const Header = memo(function Header({
+  activePage,
+  isDark,
+  onToggleTheme,
+  onNavigate,
+}: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const handleNavClick = (page: PageId, context?: NavigationContext) => {
@@ -35,6 +40,7 @@ export function Header({ activePage, isDark, onToggleTheme, onNavigate }: Header
             alt="Kilalidus — Web Developer & Fullstack Developer"
             className="h-11 md:h-12 w-auto object-contain"
             variant="logo"
+            eager
           />
         </a>
 
@@ -126,4 +132,4 @@ export function Header({ activePage, isDark, onToggleTheme, onNavigate }: Header
       )}
     </header>
   );
-}
+});

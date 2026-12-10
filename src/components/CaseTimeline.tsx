@@ -10,6 +10,7 @@ interface CaseTimelineProps {
   expandedCaseId: string | null;
   onToggleExpand: (caseId: string) => void;
   onNavigate: (page: PageId, context?: NavigationContext) => void;
+  isDark: boolean;
 }
 
 export function CaseTimeline({
@@ -17,6 +18,7 @@ export function CaseTimeline({
   expandedCaseId,
   onToggleExpand,
   onNavigate,
+  isDark,
 }: CaseTimelineProps) {
   const [activePhaseByCase, setActivePhaseByCase] = useState<Record<string, number>>({});
 
@@ -108,6 +110,7 @@ export function CaseTimeline({
                           phoneImageLight={study.phoneImageLight}
                           title={study.title}
                           liveUrl={study.liveUrl}
+                          isDark={isDark}
                         />
                       ) : (
                         <ResilientImage

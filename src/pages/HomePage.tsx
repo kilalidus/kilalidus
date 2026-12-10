@@ -13,9 +13,10 @@ import { ScrollReveal } from '../components/ScrollReveal';
 
 interface HomePageProps {
   onNavigate: (page: PageId, context?: NavigationContext) => void;
+  isDark: boolean;
 }
 
-export function HomePage({ onNavigate }: HomePageProps) {
+export function HomePage({ onNavigate, isDark }: HomePageProps) {
   return (
     <>
       {/* Luxury Architectural Hero Section */}
@@ -289,6 +290,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                     phoneImageLight={flagship.phoneImageLight}
                     title={flagship.title}
                     liveUrl={flagship.liveUrl}
+                    isDark={isDark}
                   />
 
                   {/* Tech Stack & Metric Strip */}

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { CustomCursor } from './components/CustomCursor';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
@@ -7,11 +7,21 @@ import { QuickContactFab } from './components/QuickContactFab';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { SeoHead } from './components/SeoHead';
 import { NAV_ITEMS, NavigationContext, PageId } from './data/kilalidusData';
-import { AboutPage } from './pages/AboutPage';
-import { ContactPage } from './pages/ContactPage';
 import { HomePage } from './pages/HomePage';
-import { ServicesPage } from './pages/ServicesPage';
-import { WorkPage } from './pages/WorkPage';
+
+// Lazy-load secondary routes to minimize initial JS parse, compile, and RAM usage
+const ServicesPage = lazy(() =>
+  import('./pages/ServicesPage').then((m) => ({ default: m.ServicesPage }))
+);
+const WorkPage = lazy(() =>
+  import('./pages/WorkPage').then((m) => ({ default: m.WorkPage }))
+);
+const AboutPage = lazy(() =>
+  import('./pages/AboutPage').then((m) => ({ default: m.AboutPage }))
+);
+const ContactPage = lazy(() =>
+  import('./pages/ContactPage').then((m) => ({ default: m.ContactPage }))
+);
 
 const THEME_STORAGE_KEY = 'kilalidus-theme-pref';
 
@@ -93,16 +103,21 @@ export default function App() {
         />
 
         <main className="flex-1">
-          {activePage === 'home' && <HomePage onNavigate={handleNavigate} />}
-          {activePage === 'services' && <ServicesPage onNavigate={handleNavigate} />}
-          {activePage === 'work' && (
-            <WorkPage
-              onNavigate={handleNavigate}
-              highlightCaseId={navContext?.highlightCaseId}
-            />
+          {activePage === 'home' && <HomePage onNavigate={handleNavigate} isDark={isDark} />}
+          {activePage !== 'home' && (
+            <Suspense fallback={<div className="min-h-[60vh]" aria-hidden="true" />}>
+              {activePage === 'services' && <ServicesPage onNavigate={handleNavigate} />}
+              {activePage === 'work' && (
+                <WorkPage
+                  onNavigate={handleNavigate}
+                  highlightCaseId={navContext?.highlightCaseId}
+                  isDark={isDark}
+                />
+              )}
+              {activePage === 'about' && <AboutPage onNavigate={handleNavigate} />}
+              {activePage === 'contact' && <ContactPage initialContext={navContext} />}
+            </Suspense>
           )}
-          {activePage === 'about' && <AboutPage onNavigate={handleNavigate} />}
-          {activePage === 'contact' && <ContactPage initialContext={navContext} />}
         </main>
 
         <Footer onNavigate={handleNavigate} />

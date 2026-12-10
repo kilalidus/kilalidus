@@ -142,11 +142,13 @@ function buildRouteJsonLd(activePage: PageId, origin: string, canonicalUrl: stri
             '@type': 'SoftwareApplication',
             name: study.title,
             applicationCategory:
-              study.category === 'ecommerce'
-                ? 'ShoppingApplication'
-                : study.category === 'cloud'
-                  ? 'DeveloperApplication'
-                  : 'BusinessApplication',
+              study.id === 'filmpora-global-cinema'
+                ? 'EntertainmentApplication'
+                : study.category === 'ecommerce'
+                  ? 'ShoppingApplication'
+                  : study.category === 'cloud'
+                    ? 'DeveloperApplication'
+                    : 'BusinessApplication',
             operatingSystem: 'Web, iOS, Android',
             description: study.fullSummary,
             url: study.liveUrl ?? canonicalUrl,
